@@ -18,40 +18,45 @@ public class Day11Tests : TestBase
         ghijklmnNext.ShouldBe("ghjaabcc");
     }
 
-    [Ignore("Not attempted yet")]
     protected override void SolvePart1_Actual()
     {
         // Arrange
-        var _ = get_input().ToList();
+        var vzbxkghb = get_input().ToList()[0];
         
         // Act
+        var next = FindNextPassword(vzbxkghb);
         
         // Assert
-        throw new System.NotImplementedException();
+        next.ShouldBe("vzbxxyzz");
     }
 
-    [Ignore("Not attempted yet")]
     protected override void SolvePart2_Sample()
     {
         // Arrange
-        var _ = get_sample().ToList();
+        var passwords = get_sample().ToList();
+        var abcdefgh = passwords[0];
+        var ghijklmn = passwords[1];
         
         // Act
+        var abcdefghNext = FindNextPassword(abcdefgh);
+        var ghijklmnNext = FindNextPassword(ghijklmn);
         
         // Assert
-        throw new System.NotImplementedException();
+        abcdefghNext.ShouldBe("abcdffaa");
+        ghijklmnNext.ShouldBe("ghjaabcc");
     }
 
-    [Ignore("Not attempted yet")]
     protected override void SolvePart2_Actual()
     {
         // Arrange
-        var _ = get_input().ToList();
+        var vzbxkghb = get_input().ToList()[0];
         
         // Act
+        var expired = FindNextPassword(vzbxkghb);
+        var next = FindNextPassword(expired);
         
         // Assert
-        throw new System.NotImplementedException();
+        next.ShouldBe("vzcaabcc");
     }
 
     [TestCase("hijklmmn", false)]
@@ -108,13 +113,11 @@ public class Day11Tests : TestBase
         var secondPairFound = false;
         var firstPair = new char[2] { password[0], (char)0 };
         var secondPair = new char[2] { (char)0, (char)0 };
-        var incStraight = new char[3] { password[0], (char)0, (char)0 };
         
         for (var i = 1; i < password.Length; i++)
         {
             if (!firstPairFound) firstPair[i % 2] = password[i];
             secondPair[i % 2] = password[i];
-            incStraight[i % 3] = password[i];
             if (!firstPairFound && firstPair[0] == firstPair[1])
             {
                 firstPairFound = true;
@@ -124,7 +127,7 @@ public class Day11Tests : TestBase
                 secondPairFound = true;
             }
 
-            if (i > 1 && NextValidChar(incStraight[0]) == incStraight[1] && NextValidChar(incStraight[1]) == incStraight[2])
+            if (i > 1 && password[i - 1] == password[i - 2] + 1 && password[i] == password[i - 2] + 2)
             {
                 increasingStraightFound = true;
             }
