@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace AOC2026.Tests;
 
 public class Day02Tests : TestBase
@@ -26,28 +28,28 @@ public class Day02Tests : TestBase
         totalDistance.ShouldBe(3559L);
     }
 
-    [Ignore("Not attempted yet")]
     protected override void SolvePart2_Sample()
     {
         // Arrange
-        var _ = get_sample().ToList();
+        var program = Rearrange(get_sample().ToList()[1]);
         
         // Act
+        var totalDistance = CalculateTotalDistance("r" + program);
         
         // Assert
-        throw new System.NotImplementedException();
+        totalDistance.ShouldBe(32);
     }
 
-    [Ignore("Not attempted yet")]
     protected override void SolvePart2_Actual()
     {
         // Arrange
-        var _ = get_input().ToList();
+        var program = Rearrange(get_input().ToList()[0]);
         
         // Act
+        var totalDistance = CalculateTotalDistance("r" + program);
         
         // Assert
-        throw new System.NotImplementedException();
+        totalDistance.ShouldBe(5833L);
     }
     
     static Dictionary<char, int> WaypointMap = new()
@@ -84,5 +86,24 @@ public class Day02Tests : TestBase
         }
 
         return dist;
+    }
+
+    string Rearrange(string program)
+    {
+        // For transitions between repeating waypoint colors, r -> v is longest, then v -> b, and so on...
+        var longestOrder = new[] { 'r', 'v', 'b', 'g', 'y', 'o' };
+        var waypoints = program.ToCharArray();
+        var waypointCounts = waypoints.GroupBy(w => w)
+            .ToDictionary(w => w.Key, w => w.Count());
+
+        var sb = new StringBuilder();
+        foreach (var t in longestOrder)
+        {
+            if (waypointCounts.TryGetValue(t, out var count))
+            {
+                sb.Append(t, count);
+            }
+        }
+        return sb.ToString();
     }
 }
