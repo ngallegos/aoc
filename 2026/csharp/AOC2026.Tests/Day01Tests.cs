@@ -30,27 +30,31 @@ public class Day01Tests : TestBase
         top3Product.ShouldBe(30132480);
     }
 
-    [Ignore("Not attempted yet")]
     protected override void SolvePart2_Sample()
     {
         // Arrange
-        var _ = get_sample().ToList();
+        var ids = get_sample(Int64.Parse).ToList();
         
         // Act
+        var grouped = ids.GroupBy(x => x).ToDictionary(x => x.Key, x => x.Count());
+        var top3 = grouped.OrderBy(x => x.Value).Take(3);
+        var top3Product = top3.Select(x => x.Key).Aggregate((x, y) => x * y);
         
         // Assert
-        throw new System.NotImplementedException();
+        top3Product.ShouldBe(193050);
     }
 
-    [Ignore("Not attempted yet")]
     protected override void SolvePart2_Actual()
     {
         // Arrange
-        var _ = get_input().ToList();
+        var ids = get_input(Int64.Parse).ToList();
         
         // Act
+        var grouped = ids.GroupBy(x => x).ToDictionary(x => x.Key, x => x.Count());
+        var top3 = grouped.OrderBy(x => x.Value).Take(3);
+        var top3Product = top3.Select(x => x.Key).Aggregate((x, y) => x * y);
         
         // Assert
-        throw new System.NotImplementedException();
+        top3Product.ShouldBe(13971330);
     }
 }
