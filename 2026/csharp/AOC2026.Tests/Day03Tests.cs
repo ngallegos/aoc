@@ -78,17 +78,20 @@ public class Day03Tests : TestBase
         {
             foreach (var topRight in trees)
             {
-                if (topLeft == topRight) continue;
-
                 var dx = topRight.X - topLeft.X;
                 var dy = topRight.Y - topLeft.Y;
-                var isRotated = dx == 0 || dy == 0;
+
+                // Without this, we end up finding the same square 4 times
+                // (-dx, dy), (-dx, -dy), and (dx, -dy)
+                if (dx <= 0 || dy < 0) continue;
+
+                var isRotated = dy == 0;
                 if (!includeRotated && !isRotated) continue;
 
-                // "down" is a quarter turn of the edge, even if its rotated
+                // "down" is a quarter turn of the edge, even if it's rotated
                 var down = (-dy, dx);
-                
-                // If there are trees in both the potential square corers "down" from the current edge, its a square
+
+                // If there are trees in both the potential square corners "down" from the current edge, it's a square
                 if (trees.Contains(topLeft + down) && trees.Contains(topRight + down))
                 {
                     count++;
@@ -96,7 +99,6 @@ public class Day03Tests : TestBase
             }
         }
 
-        // Every square is found once per side, so 4 times
-        return count / 4;
+        return count;
     }
 }
