@@ -10,10 +10,10 @@ public class Day03Tests : TestBase
         var lines = get_sample().ToList();
         
         // Act
-        var squares = FindSquares(lines);
+        var squares = CountSquares(lines);
         
         // Assert
-        squares.Count.ShouldBe(5);
+        squares.ShouldBe(5);
     }
 
     protected override void SolvePart1_Actual()
@@ -22,10 +22,10 @@ public class Day03Tests : TestBase
         var lines = get_input().ToList();
         
         // Act
-        var squares = FindSquares(lines);
+        var squares = CountSquares(lines);
         
         // Assert
-        squares.Count.ShouldBe(380);
+        squares.ShouldBe(380);
     }
 
     [Ignore("Not attempted yet")]
@@ -52,86 +52,47 @@ public class Day03Tests : TestBase
         throw new System.NotImplementedException();
     }
 
-    List<(Edge, Edge)> FindSquares(List<string> lines)
+    static HashSet<Coordinate> LocateTrees(List<string> lines)
     {
-        var squares = new List<(Edge, Edge)>();
-        var potentialSquares = new List<Edge>();
-        var lineNumber = 0;
-
-        foreach (var line in lines)
+        var trees = new HashSet<Coordinate>();
+        for (var y = 0; y < lines.Count; y++)
         {
-            var edges = GetEdges(line, lineNumber);
-
-            foreach (var edge in edges)
+            for (var x = 0; x < lines[y].Length; x++)
             {
-                var squareEdges = potentialSquares.Where(x => edge.FormsSquareWith(x)).ToList();
-                foreach (var squareEdge in squareEdges)
+                if (lines[y][x] == '#')
                 {
-                    squares.Add((squareEdge, edge));
-                    potentialSquares.Remove(squareEdge);
-                }
-            }
-            
-            potentialSquares.AddRange(edges);
-            lineNumber++;
-        }
-        
-        return squares;
-    }
-
-    List<Edge> GetEdges(string line, int lineNumber)
-    {
-        var edges = new List<Edge>();
-
-        for (var i = 0; i < line.Length; i++)
-        {
-            if (line[i] == '#')
-            {
-                for (var j = i + 1; j < line.Length; j++)
-                {
-                    if (line[j] == '#')
-                    {
-                        edges.Add(new Edge(new Coordinate(i, lineNumber), new Coordinate(j, lineNumber)));
-                    }
+                    trees.Add(new Coordinate(x, y));
                 }
             }
         }
-        
-        return edges;
+
+        return trees;
     }
-    
-    record Edge(Coordinate C1, Coordinate C2)
+
+    static int CountSquares(List<string> lines)
     {
-        public virtual bool Equals(Edge? other)
-        {
-            return C1.Equals(other?.C1) && C2.Equals(other?.C2) || (C1.Equals(other?.C2) && C2.Equals(other?.C1));
-        }
+        var trees = LocateTrees(lines);
 
-        public override int GetHashCode()
+        var count = 0;
+        foreach (var topLeft in trees)
         {
-            return HashCode.Combine(C1, C2);
-        }
-        
-        public bool FormsSquareWith(Edge other)
-        {
-            var distances = new[]
+            foreach (var topRight in trees)
             {
-                C1.DistanceTo(C2),
-                C1.DistanceTo(other.C1),
-                C1.DistanceTo(other.C2),
-                C2.DistanceTo(other.C1),
-                C2.DistanceTo(other.C2),
-                other.C1.DistanceTo(other.C2),
-            };
-            
-            distances.Sort(); // diagonals will be longest
+                if (topRight.Y != topLeft.Y 
+                    || topRight.X <= topLeft.X) // don't count the same tree or trees to the "left" because that would just be the reverse
+                    continue;
 
-            // The first four distances should be equal, then the last two (diagonals) should be equal
-            return distances[0] == distances[1] 
-                   &&  distances[1] == distances[2]
-                   && distances[2] == distances[3]
-                   && distances[4] == distances[5];
-            
+                var size = topRight.X - topLeft.X;
+                var down = (0, size);
+                
+                // If there are trees in both the potential square corers "down" from the current edge, its a square
+                if (trees.Contains(topLeft + down) && trees.Contains(topRight + down))
+                {
+                    count++;
+                }
+            }
         }
+
+        return count;
     }
 }
