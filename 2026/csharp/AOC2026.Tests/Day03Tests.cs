@@ -10,7 +10,7 @@ public class Day03Tests : TestBase
         var lines = get_sample().ToList();
         
         // Act
-        var squares = CountSquares(lines);
+        var squares = CountSquares(lines, includeRotated: false);
         
         // Assert
         squares.ShouldBe(5);
@@ -22,34 +22,34 @@ public class Day03Tests : TestBase
         var lines = get_input().ToList();
         
         // Act
-        var squares = CountSquares(lines);
+        var squares = CountSquares(lines, includeRotated: false);
         
         // Assert
         squares.ShouldBe(380);
     }
 
-    [Ignore("Not attempted yet")]
     protected override void SolvePart2_Sample()
     {
         // Arrange
-        var _ = get_sample().ToList();
+        var lines = get_sample().ToList();
         
         // Act
+        var squares = CountSquares(lines, includeRotated: true);
         
         // Assert
-        throw new System.NotImplementedException();
+        squares.ShouldBe(6);
     }
 
-    [Ignore("Not attempted yet")]
     protected override void SolvePart2_Actual()
     {
         // Arrange
-        var _ = get_input().ToList();
+        var lines = get_input().ToList();
         
         // Act
+        var squares = CountSquares(lines, includeRotated: true);
         
         // Assert
-        throw new System.NotImplementedException();
+        squares.ShouldBe(1980);
     }
 
     static HashSet<Coordinate> LocateTrees(List<string> lines)
@@ -69,7 +69,7 @@ public class Day03Tests : TestBase
         return trees;
     }
 
-    static int CountSquares(List<string> lines)
+    static int CountSquares(List<string> lines, bool includeRotated)
     {
         var trees = LocateTrees(lines);
 
@@ -78,12 +78,15 @@ public class Day03Tests : TestBase
         {
             foreach (var topRight in trees)
             {
-                if (topRight.Y != topLeft.Y 
-                    || topRight.X <= topLeft.X) // don't count the same tree or trees to the "left" because that would just be the reverse
-                    continue;
+                if (topLeft == topRight) continue;
 
-                var size = topRight.X - topLeft.X;
-                var down = (0, size);
+                var dx = topRight.X - topLeft.X;
+                var dy = topRight.Y - topLeft.Y;
+                var isRotated = dx == 0 || dy == 0;
+                if (!includeRotated && !isRotated) continue;
+
+                // "down" is a quarter turn of the edge, even if its rotated
+                var down = (-dy, dx);
                 
                 // If there are trees in both the potential square corers "down" from the current edge, its a square
                 if (trees.Contains(topLeft + down) && trees.Contains(topRight + down))
@@ -93,6 +96,7 @@ public class Day03Tests : TestBase
             }
         }
 
-        return count;
+        // Every square is found once per side, so 4 times
+        return count / 4;
     }
 }
