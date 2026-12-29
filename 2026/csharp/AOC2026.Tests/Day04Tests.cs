@@ -28,28 +28,29 @@ public partial class Day04Tests : TestBase
         totalInstructionsCount.ShouldBe(8135L);
     }
 
-    [Ignore("Not attempted yet")]
     protected override void SolvePart2_Sample()
     {
         // Arrange
-        var _ = get_sample().ToList();
+        var barcodes = new List<string> { "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r" };
         
         // Act
+        var totalInstructionsCount = CountMinimumRequiredInstructions(barcodes);
         
         // Assert
-        throw new System.NotImplementedException();
+        totalInstructionsCount.ShouldBe(16);
     }
 
-    [Ignore("Not attempted yet")]
     protected override void SolvePart2_Actual()
     {
         // Arrange
-        var _ = get_input().ToList();
+        var barcodes = get_input().ToList();
+        var barcodeNoWhitespace = string.Join("", barcodes);
         
         // Act
+        var totalInstructionsCount = CountMinimumRequiredInstructions([barcodeNoWhitespace]);
         
         // Assert
-        throw new System.NotImplementedException();
+        totalInstructionsCount.ShouldBe(1782L);
     }
     
     long CountMinimumRequiredInstructions(List<string> barcodes)
